@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Taiwan Study & Career Mentor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+body {
+  font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  background-color: #F8FAFC;
+}
+.tab-active {
+  border-bottom: 3px solid #0D9488;
+  color: #0F172A;
+  font-weight: 700;
+}
+.tab-inactive {
+  border-bottom: 3px solid transparent;
+  color: #64748B;
+}
+</style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+<header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="flex items-center space-x-3">
+      <div class="bg-teal-500 p-2.5 rounded-xl text-slate-900">
+        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <div class="font-bold text-base sm:text-lg">AI Taiwan Study & Career Mentor</div>
+        <p class="text-xs text-slate-400">外籍留臺與畢業生法規與職涯智能助手</p>
+      </div>
+    </div>
+
+    <div class="bg-slate-800 p-1 rounded-lg flex items-center text-xs font-medium border border-slate-700 self-start md:self-auto">
+      <button onclick="setLanguage('zh')" id="btn-lang-zh" class="px-2.5 py-1 rounded-md bg-teal-600 text-white">繁體中文</button>
+      <button onclick="setLanguage('vi')" id="btn-lang-vi" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white">Tiếng Việt</button>
+      <button onclick="setLanguage('en')" id="btn-lang-en" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white">English</button>
+    </div>
+  </div>
+
+  <div class="bg-white border-b border-slate-200 text-slate-800">
+    <div class="max-w-7xl mx-auto px-4 flex space-x-6 overflow-x-auto">
+      <button onclick="switchTab('contract')" id="tab-btn-contract" class="tab-active py-3.5 text-xs sm:text-sm flex items-center space-x-2 whitespace-nowrap">
+        <i data-lucide="file-search-2" class="w-4 h-4 text-teal-600"></i>
+        <span>1. 合約健檢與自由問答</span>
+      </button>
+      <button onclick="switchTab('interview')" id="tab-btn-interview" class="tab-inactive py-3.5 text-xs sm:text-sm flex items-center space-x-2 whitespace-nowrap">
+        <i data-lucide="mic" class="w-4 h-4 text-teal-600"></i>
+        <span>2. 面試口語模擬 (STT & TTS)</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+  <!-- TAB 1 -->
+  <div id="panel-contract" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <h3 class="font-bold text-slate-900 text-sm">輸入合約條文或任何問題</h3>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="fillPreset('highRiskPartTime')" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-rose-400 text-xs">
+          <div class="font-bold text-slate-800">範例 A：外籍生工讀合約（超時與低薪）</div>
+          <div class="text-[11px] text-slate-500">點擊填入輸入框</div>
+        </button>
+        <button onclick="fillPreset('mediumRiskPenalty')" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 text-xs">
+          <div class="font-bold text-slate-800">範例 B：試用期不保勞健保與違約金</div>
+          <div class="text-[11px] text-slate-500">點擊填入輸入框</div>
+        </button>
+        <button onclick="fillPreset('compliantStandard')" class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-xs">
+          <div class="font-bold text-slate-800">範例 C：合規標準聘僱條款</div>
+          <div class="text-[11px] text-slate-500">點擊填入輸入框</div>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">您的問題或合約內容：</label>
+        <textarea id="contract-input" rows="6" class="w-full rounded-xl border border-slate-300 focus:border-teal-500 p-3 text-xs sm:text-sm text-slate-800" placeholder="請輸入任何問題（例如：外籍生寒暑假工時上限？評點制如何申請？）或貼上合約條文..."></textarea>
+      </div>
+
+      <button onclick="analyzeContractWithLiveAI()" id="btn-analyze" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>送出分析 / 提問</span>
+      </button>
+    </div>
+
+    <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+      <div id="result-banner" class="p-5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-teal-400">AI 結構化回覆</span>
+          <h3 class="text-base font-bold mt-0.5">分析與解答結果</h3>
+        </div>
+        <div id="risk-level-pill" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-700 text-slate-200">等待輸入</div>
+      </div>
+
+      <div class="p-5 space-y-4 flex-grow">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-slate-500 mb-1">1. 重點解析 / 風險條款</div>
+          <div id="out-risk-clause" class="text-xs sm:text-sm text-slate-800 leading-relaxed">請在左側輸入問題或合約條文後點擊「送出分析 / 提問」。</div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-slate-500 mb-1">2. 法律依據與參考規定</div>
+          <div id="out-legal-basis" class="text-xs sm:text-sm text-slate-800 leading-relaxed">系統將依據您的問題自動引用相關台灣法規與實務規定。</div>
+        </div>
+
+        <div class="bg-teal-50/50 border border-teal-200 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-teal-800 mb-1">3. 建議與行動指引</div>
+          <div id="out-revision" class="text-xs sm:text-sm text-slate-800 leading-relaxed">AI 將針對您的實際輸入給出具體建議。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="panel-interview" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <h2 class="text-lg font-bold text-slate-900">台灣企業求職面試口語模擬器</h2>
+      <select id="interview-role-select" onchange="changeInterviewQuestion()" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2">
+        <option value="intern">情境 1：外籍實習生面試</option>
+        <option value="fulltime">情境 2：畢業留臺正職與評點制</option>
+        <option value="contract">情境 3：薪資與勞健保權益確認</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-teal-400">面試官提問</span>
+          <button onclick="speakInterviewQuestion()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center space-x-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>播放語音 (TTS)</span>
+          </button>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 text-sm leading-relaxed" id="hr-question-text">
+          「同學你好，歡迎來面試！我們看到你是外籍留學生，請問你目前有申請工作證嗎？另外，開學期間你一週大概可以來公司實習幾天、幾個小時呢？」
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">您的回答：</span>
+            <button onclick="toggleSpeechRecognition()" id="btn-stt-mic" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+              <span id="stt-btn-label">語音輸入 (STT)</span>
+            </button>
+          </div>
+          <textarea id="interview-answer-input" rows="3" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm" placeholder="輸入或說出您的面試回答..."></textarea>
+          <button onclick="evaluateInterviewAnswer()" id="btn-eval-interview" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-4 rounded-xl">
+            AI 面試教練即時點評
+          </button>
+        </div>
+
+        <div id="interview-feedback-box" class="hidden bg-teal-50/60 border border-teal-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-800">
+          <div id="interview-feedback-content" class="leading-relaxed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+lucide.createIcons();
+
+let currentLang = 'zh';
+let recognition = null;
+let isRecording = false;
+
+const contractPresets = {
+  highRiskPartTime: `第三條（薪資與工時約定）：\n乙方（外籍留學生）同意試用期間時薪以新台幣 165 元計算。學期期間每週工作時數為 28 小時，且無需等待勞動部工作許可核發即可先行排班上工；若未做滿三個月離職，需扣留一半薪資。`,
+  mediumRiskPenalty: `第七條（試用期保險與最低服務年限）：\n1. 新進外籍畢業生試用期三個月內，本公司暫不辦理勞工保險及全民健康保險。\n2. 乙方若未滿二年提前離職，應賠償甲方新台幣 10 萬元整。`,
+  compliantStandard: `第四條（薪酬、保險與工時）：\n甲方聘僱乙方擔任軟體工程師，每月薪資為新台幣 48,000 元，自到職日起依法投保勞工保險、全民健康保險並提撥 6% 勞工退休金，每日正常工作 8 小時。`
+};
+
+function setLanguage(lang) {
+  currentLang = lang;
+  ['zh', 'vi', 'en'].forEach(l => {
+    document.getElementById(`btn-lang-${l}`).className = (l === lang)
+      ? "px-2.5 py-1 rounded-md bg-teal-600 text-white"
+      : "px-2.5 py-1 rounded-md text-slate-300 hover:text-white";
+  });
+}
+
+function switchTab(tabName) {
+  ['contract', 'interview'].forEach(t => {
+    document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tabName);
+    document.getElementById(`tab-btn-${t}`).className = (t === tabName)
+      ? "tab-active py-3.5 text-xs sm:text-sm flex items-center space-x-2 whitespace-nowrap"
+      : "tab-inactive py-3.5 text-xs sm:text-sm flex items-center space-x-2 whitespace-nowrap";
+  });
+}
+
+function fillPreset(key) {
+  document.getElementById('contract-input').value = contractPresets[key];
+}
+
+async function analyzeContractWithLiveAI() {
+  const inputText = document.getElementById('contract-input').value.trim();
+  if (!inputText) {
+    alert("請先輸入問題或貼上合約條文。");
+    return;
+  }
+
+  const btn = document.getElementById('btn-analyze');
+  btn.disabled = true;
+  btn.classList.add('opacity-70');
+
+  try {
+    const langInstruction = currentLang === 'vi'
+      ? "Hãy trả lời bằng tiếng Việt."
+      : currentLang === 'en'
+      ? "Please respond in English."
+      : "請以繁體中文回答，條理清晰、白話易懂。";
+
+    const systemPrompt = `你是台灣勞動法、外籍生工讀與留臺工作法規專家助手。請直接針對使用者的實際提問或合約內容作答，不要套用固定模板。${langInstruction}`;
+
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: inputText,
+        systemInstruction: systemPrompt,
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            "風險條款": { type: "STRING" },
+            "法律依據": { type: "STRING" },
+            "風險等級": { type: "STRING", enum: ["低風險", "中風險", "高風險"] },
+            "建議修訂內容": { type: "STRING" }
+          },
+          required: ["風險條款", "法律依據", "風險等級", "建議修訂內容"]
+        }
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok) throw new Error(result?.error || `HTTP ${response.status}`);
+
+    const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!jsonText) throw new Error("模型未回傳有效內容");
+
+    const parsed = JSON.parse(jsonText);
+    renderStructuredResult({
+      riskLevel: parsed["風險等級"] || "中風險",
+      riskClause: parsed["風險條款"] || "",
+      legalBasis: parsed["法律依據"] || "",
+      revision: parsed["建議修訂內容"] || ""
+    });
+  } catch (err) {
+    renderStructuredResult({
+      riskLevel: "中風險",
+      riskClause: `無法取得回覆：${err.message || "未知錯誤"}`,
+      legalBasis: "請確認 Netlify 已設定環境變數 GEMINI_API_KEY。",
+      revision: "檢查完成後重新送出即可。"
+    });
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('opacity-70');
+  }
+}
+
+function renderStructuredResult(data) {
+  const pill = document.getElementById('risk-level-pill');
+  const banner = document.getElementById('result-banner');
+
+  if (data.riskLevel === "高風險") {
+    pill.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white";
+    pill.textContent = "高風險 (High Risk)";
+    banner.className = "p-5 bg-rose-950 text-white flex items-center justify-between gap-3";
+  } else if (data.riskLevel === "中風險") {
+    pill.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950";
+    pill.textContent = "中風險 (Medium Risk)";
+    banner.className = "p-5 bg-slate-900 text-white flex items-center justify-between gap-3";
+  } else {
+    pill.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950";
+    pill.textContent = "低風險 (Low Risk)";
+    banner.className = "p-5 bg-slate-900 text-white flex items-center justify-between gap-3";
+  }
+
+  document.getElementById('out-risk-clause').innerHTML = (data.riskClause || "").replace(/\n/g, '<br>');
+  document.getElementById('out-legal-basis').innerHTML = (data.legalBasis || "").replace(/\n/g, '<br>');
+  document.getElementById('out-revision').innerHTML = (data.revision || "").replace(/\n/g, '<br>');
+}
+
+const interviewQuestions = {
+  intern: "「同學你好，歡迎來面試！我們看到你是外籍留學生，請問你目前有申請工作證嗎？另外，開學期間你一週大概可以來公司實習幾天、幾個小時呢？」",
+  fulltime: "「你畢業後想留在台灣發展很棒！請問你對僑外生留臺工作評點制的申請流程了解嗎？預計什麼時候可以拿到勞動部的聘僱許可並正式報到？」",
+  contract: "「我們決定錄取你了！關於薪資與保險的部分，試用期三個月我們都會依法幫你投保勞健保與提撥退休金，請問你對合約內容還有沒有其他疑問？」"
+};
+
+function changeInterviewQuestion() {
+  const role = document.getElementById('interview-role-select').value;
+  document.getElementById('hr-question-text').textContent = interviewQuestions[role];
+  document.getElementById('interview-feedback-box').classList.add('hidden');
+}
+
+function speakInterviewQuestion() {
+  const text = document.getElementById('hr-question-text').textContent;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-TW';
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+function toggleSpeechRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("目前瀏覽器不支援即時麥克風 STT，請直接在文字框輸入。");
+    return;
+  }
+  if (isRecording && recognition) {
+    recognition.stop();
+    isRecording = false;
+    document.getElementById('stt-btn-label').textContent = "語音輸入 (STT)";
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'zh-TW';
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('stt-btn-label').textContent = "聆聽中...";
+  };
+  recognition.onresult = (event) => {
+    document.getElementById('interview-answer-input').value = event.results[0][0].transcript;
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('stt-btn-label').textContent = "語音輸入 (STT)";
+  };
+  recognition.start();
+}
+
+async function evaluateInterviewAnswer() {
+  const question = document.getElementById('hr-question-text').textContent;
+  const answer = document.getElementById('interview-answer-input').value.trim();
+  if (!answer) {
+    alert("請先輸入或說出您的面試回答。");
+    return;
+  }
+
+  const btn = document.getElementById('btn-eval-interview');
+  btn.disabled = true;
+  const box = document.getElementById('interview-feedback-box');
+  const content = document.getElementById('interview-feedback-content');
+  box.classList.remove('hidden');
+  content.innerHTML = "AI 面試教練正在點評中...";
+
+  try {
+    const prompt = `你是協助外籍生在台灣求職的 AI 面試教練。\n面試官問題：${question}\n學生回答：${answer}\n請用繁體中文簡潔給出 3 點點評：1. 語氣得體度；2. 法規認知；3. 高分回答範例。`;
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result?.error || `HTTP ${response.status}`);
+    const reply = result.candidates?.[0]?.content?.parts?.[0]?.text || "未取得回覆";
+    content.innerHTML = reply.replace(/\n/g, '<br>');
+  } catch (e) {
+    content.innerHTML = `點評失敗：${e.message || "未知錯誤"}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
